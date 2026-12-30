@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>طباعة ملصقات شركة شيخ الزور - MON</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef1f5;
+    padding: 20px;
+    color: #111;
+  }
+
+  /* لوحة التحكم (تختفي عند الطباعة) */
+  .controls {
+    max-width: 900px;
+    margin: 0 auto 25px;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-top: 4px solid #111;
+  }
+
+  .controls h2 {
+    margin-bottom: 15px;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 15px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #333;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    font-size: 14px;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+
+  button {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .btn-add { background: #1a56db; color: #fff; }
+  .btn-add:hover { background: #1e429f; }
+
+  .btn-add4 { background: #0e9f6e; color: #fff; }
+  .btn-add4:hover { background: #046c4e; }
+
+  .btn-print { background: #111; color: #fff; }
+  .btn-print:hover { background: #333; }
+
+  .btn-clear { background: #e02424; color: #fff; }
+  .btn-clear:hover { background: #c81e1e; }
+
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    margin-top: 10px;
+  }
+
+  /* منطقة ورقة الطباعة A4 */
+  .sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #fff;
+    padding: 8mm 4mm;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: space-between;
+    gap: 4mm 2mm;
+    direction: ltr;
+  }
+
+  /* تصميم الملصق بمقاس دقيق 10x10 سم */
+  .label-card {
+    width: 100mm;
+    height: 100mm;
+    border: 1.5px dashed #aaa;
+    border-radius: 4mm;
+    padding: 3mm 4mm;
+    background: #fff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .remove-btn {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #e02424;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* الشعار */
+  .logo-area {
+    text-align: center;
+    padding: 1mm 0 1.5mm;
+  }
+
+  .mon-logo {
+    position: relative;
+    display: inline-block;
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 32pt;
+    font-weight: bold;
+    letter-spacing: 3px;
+    line-height: 0.9;
+    color: #000;
+  }
+
+  .mon-strip {
+    position: absolute;
+    top: 50%;
+    left: -5%;
+    right: -5%;
+    transform: translateY(-50%);
+    background: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 5.5pt;
+    font-weight: bold;
+    letter-spacing: 2.2px;
+    padding: 1.5px 0;
+    color: #000;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .logo-sub {
+    font-size: 6.5pt;
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    margin-top: 2px;
+    color: #000;
+  }
+
+  .logo-sub-2 {
+    font-size: 6pt;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #000;
+  }
+
+  /* الجدول */
+  .label-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1.2px solid #000;
+    flex-grow: 1;
+  }
+
+  .label-table th {
+    border: 1.2px solid #000;
+    padding: 3px;
+    font-size: 9.5pt;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+
+  .label-table td {
+    border: 1px solid #000;
+    padding: 2px 6px;
+    font-size: 9.5pt;
+    font-weight: bold;
+    vertical-align: middle;
+  }
+
+  .label-table td.field-name {
+    width: 44%;
+    text-align: left;
+  }
+
+  .label-table td.field-val {
+    width: 56%;
+    text-align: center;
+    font-size: 10.5pt;
+  }
+
+  .footer-cell {
+    text-align: center;
+    font-size: 9pt;
+    font-weight: bold;
+    letter-spacing: 0.8px;
+    padding: 3px !important;
+  }
+
+  /* إعدادات الطباعة */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 5mm;
+    }
+
+    body {
+      background: #fff;
+      padding: 0;
+    }
+
+    .controls, .remove-btn {
+      display: none !important;
+    }
+
+    .sheet {
+      width: 100%;
+      min-height: auto;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      gap: 4mm 0;
+    }
+
+    .label-card {
+      border: 1px dashed #888;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <h2>لوحة تعبئة وطباعة ملصقات MON (مقاس 10×10 سم على ورقة A4)</h2>
+  
+  <div class="form-grid">
+    <div class="form-group">
+      <label>ITEM NUMBER:</label>
+      <input type="text" id="itemNumber" value="TALIANA" placeholder="مثال: TALIANA">
+    </div>
+    <div class="form-group">
+      <label>COLOUR NO.:</label>
+      <input type="text" id="colourNo" value="9" placeholder="مثال: 9">
+    </div>
+    <div class="form-group">
+      <label>METER:</label>
+      <input type="text" id="meter" value="65.0" placeholder="مثال: 65.0">
+    </div>
+    <div class="form-group">
+      <label>WIDTH:</label>
+      <input type="text" id="width" value="142CM" placeholder="مثال: 142CM">
+    </div>
+    <div class="form-group">
+      <label>LOTE NO.:</label>
+      <input type="text" id="loteNo" value="2256" placeholder="مثال: 2256">
+    </div>
+    <div class="form-group">
+      <label>ROLL NO.:</label>
+      <input type="text" id="rollNo" value="283" placeholder="مثال: 283">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-add" onclick="addLabel(1)">+ إضافة ملصق للورقة</button>
+    <button class="btn-add4" onclick="addLabel(4)">+ إضافة 4 ملصقات (ورقة كاملة)</button>
+    <button class="btn-print" onclick="window.print()">🖨️ طباعة الورقة (A4)</button>
+    <button class="btn-clear" onclick="clearSheet()">مسح الكل</button>
+  </div>
+
+  <div class="note">
+    ملاحظة للطباعة بالمقاس الحقيقي 10×10 سم: تأكد عند الطباعة من ضبط خيار <b>Scale (الحجم)</b> على <b>100%</b> أو <b>Actual Size</b> وإلغاء الهوامش الإضافية.
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <!-- تضاف الملصقات هنا تلقائياً -->
+</div>
+
+<script>
+  function createLabelHTML(data) {
+    return `
+      <div class="label-card">
+        <button class="remove-btn" onclick="this.parentElement.remove()" title="حذف الملصق">×</button>
+        <div class="logo-area">
+          <div class="mon-logo">
+            MON
+            <div class="mon-strip">YOUR BEST CHOICE</div>
+          </div>
+          <div class="logo-sub">SHEIKH AL-ZOUR</div>
+          <div class="logo-sub-2">COMPANY</div>
+        </div>
+        <table class="label-table">
+          <tr>
+            <th colspan="2">SHEIKH AL-ZOUR COMPANY</th>
+          </tr>
+          <tr>
+            <td class="field-name">ITEM NUMBER:</td>
+            <td class="field-val">${data.itemNumber}</td>
+          </tr>
+          <tr>
+            <td class="field-name">COLOUR NO.:</td>
+            <td class="field-val">${data.colourNo}</td>
+          </tr>
+          <tr>
+            <td class="field-name">METER:</td>
+            <td class="field-val">${data.meter}</td>
+          </tr>
+          <tr>
+            <td class="field-name">WIDTH:</td>
+            <td class="field-val">${data.width}</td>
+          </tr>
+          <tr>
+            <td class="field-name">LOTE NO.:</td>
+            <td class="field-val">${data.loteNo}</td>
+          </tr>
+          <tr>
+            <td class="field-name">ROLL NO.:</td>
+            <td class="field-val">${data.rollNo}</td>
+          </tr>
+          <tr>
+            <td colspan="2" class="footer-cell">MADE IN CHINA</td>
+          </tr>
+        </table>
+      </div>
+    `;
+  }
+
+  function addLabel(count = 1) {
+    const data = {
+      itemNumber: document.getElementById('itemNumber').value.trim(),
+      colourNo: document.getElementById('colourNo').value.trim(),
+      meter: document.getElementById('meter').value.trim(),
+      width: document.getElementById('width').value.trim(),
+      loteNo: document.getElementById('loteNo').value.trim(),
+      rollNo: document.getElementById('rollNo').value.trim()
+    };
+
+    const sheet = document.getElementById('sheet');
+    for (let i = 0; i < count; i++) {
+      sheet.insertAdjacentHTML('beforeend', createLabelHTML(data));
+    }
+  }
+
+  function clearSheet() {
+    document.getElementById('sheet').innerHTML = '';
+  }
+
+  // إضافة ملصق واحد تلقائياً عند فتح الصفحة للمعاينة
+  window.onload = function() {
+    addLabel(1);
+  };
+</script>
+
+</body>
+</html>
